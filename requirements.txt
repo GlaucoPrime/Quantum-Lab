@@ -7,3 +7,5 @@ qrcode[pil]==8.2
 pandas==2.3.0
 Pillow==11.0.0
 pyarrow==24.0.0
+fastapi
+numpy
