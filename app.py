@@ -1,97 +1,44 @@
+"""Quantum Lab — aplicação principal Streamlit para hospedagem no Render."""
+import streamlit as st
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
-from qiskit import QuantumCircuit
-
-from modules.quantum_engine import (
-    run_circuit,
-    build_bell_circuit,
-    build_gate_demo,
-    build_user_circuit,
+st.set_page_config(
+    page_title="Quantum Lab",
+    page_icon="⚛️",
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-app = FastAPI(
-    title="Quantum Lab API",
-    description="API de simulação de computação quântica com Qiskit Aer",
-    version="1.0.0",
+st.title("⚛️ Quantum Lab")
+st.subheader("Laboratório interativo de computação quântica")
+
+st.markdown(
+    """
+Bem-vindo ao **Quantum Lab**. Explore os fundamentos da computação quântica
+por meio de experimentos interativos, sem precisar escrever código.
+
+Use o menu lateral para acessar os módulos:
+
+- **Introdução aos qubits:** bits, qubits e superposição.
+- **Portas quânticas:** experimente X, H, Z e CNOT.
+- **Construtor de circuitos:** monte circuitos com até cinco qubits e execute-os.
+- **Emaranhamento:** crie estados de Bell e observe as correlações.
+- **Medição quântica:** compare distribuições obtidas com diferentes quantidades de medições.
+
+Os experimentos são executados por simulação com **Qiskit Aer**.
+"""
 )
 
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.metric("Qubits suportados", "1–5")
+with col2:
+    st.metric("Simulador", "Qiskit Aer")
+with col3:
+    st.metric("Medições disponíveis", "100–5.000")
 
-class GateRequest(BaseModel):
-    gate: str
-    qubits: int = Field(default=1, ge=1, le=5)
-    shots: int = Field(default=1024, ge=1, le=5000)
+st.info(
+    "Selecione um dos módulos no menu lateral. Os resultados dos experimentos "
+    "podem ser exportados nos formatos disponibilizados em cada módulo."
+)
 
-
-class BellRequest(BaseModel):
-    shots: int = Field(default=1024, ge=1, le=5000)
-
-
-class Operation(BaseModel):
-    gate: str
-    qubits: list[int]
-
-
-class CircuitRequest(BaseModel):
-    num_qubits: int = Field(ge=1, le=5)
-    operations: list[Operation]
-    shots: int = Field(default=1024, ge=1, le=5000)
-
-
-@app.get("/")
-def home():
-    return {
-        "name": "Quantum Lab",
-        "status": "online",
-        "engine": "Qiskit Aer",
-        "version": "1.0.0",
-    }
-
-
-@app.get("/api/health")
-def health():
-    return {"status": "healthy"}
-
-
-@app.post("/api/simulate/bell")
-def simulate_bell(data: BellRequest):
-    try:
-        circuit = build_bell_circuit()
-        return run_circuit(circuit, shots=data.shots)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/simulate/gate")
-def simulate_gate(data: GateRequest):
-    try:
-        circuit = build_gate_demo(
-            data.gate,
-            qubits=data.qubits
-        )
-        return run_circuit(circuit, shots=data.shots)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/simulate/circuit")
-def simulate_custom_circuit(data: CircuitRequest):
-    try:
-        operations = [
-            operation.model_dump()
-            for operation in data.operations
-        ]
-
-        circuit = build_user_circuit(
-            data.num_qubits,
-            operations
-        )
-
-        return run_circuit(circuit, shots=data.shots)
-
-    except (ValueError, KeyError, IndexError) as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+st.caption("Quantum Lab — aplicação educacional de computação quântica.")
